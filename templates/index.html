@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Aushadhi - Medicine Identifier{% endblock %}
+{% block content %}
+<section class="hero-section">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="eyebrow">AI-assisted medicine information</span>
+                <h1 class="display-5 fw-bold mt-3">Understand your medicine with confidence.</h1>
+                <p class="lead text-secondary mt-3">
+                    Upload a medicine package, extract visible text, and explore matching
+                    information stored in the Aushadhi database.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a class="btn btn-primary btn-lg" href="{{ url_for('medicine.scanner') }}">Scan medicine</a>
+                    <a class="btn btn-outline-primary btn-lg" href="{{ url_for('medicine.search') }}">Search manually</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-card">
+                    <div class="scanner-visual">
+                        <span class="scan-line"></span>
+                        <div class="medicine-box">MEDICINE<br><strong>PACKAGE</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-4 mb-5">
+        <div class="col-12"><h2 class="h3 fw-bold">How it works</h2></div>
+        <div class="col-md-4"><article class="feature-card"><h3 class="h5">1. Capture</h3><p>Photograph the package label in good light.</p></article></div>
+        <div class="col-md-4"><article class="feature-card"><h3 class="h5">2. Read</h3><p>OCR extracts visible text, including medicine strengths where legible.</p></article></div>
+        <div class="col-md-4"><article class="feature-card"><h3 class="h5">3. Verify</h3><p>Review possible records and confirm medicine identity with a professional.</p></article></div>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <article class="feature-card">
+                <h2>OCR scanning</h2>
+                <p>Extract text from clear medicine packaging using OpenCV and EasyOCR.</p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="feature-card">
+                <h2>Reliable matching</h2>
+                <p>Compare extracted names against verified database records.</p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="feature-card">
+                <h2>Medicine assistant</h2>
+                <p>Ask about database-listed information with built-in safety guidance.</p>
+            </article>
+        </div>
+    </div>
+    <div class="alert alert-info mt-4" role="alert">
+        Aushadhi is informational and may make OCR mistakes. Verify medicine identity
+        with the package and a qualified healthcare professional.
+    </div>
+    {% if session.get('user_id') %}
+    <article class="feature-card mt-4">
+        <h2 class="h5">Send feedback</h2>
+        <form method="post" action="{{ url_for('auth.feedback') }}" class="row g-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-md-8"><label class="visually-hidden" for="feedback-message">Feedback</label>
+                <input class="form-control" id="feedback-message" name="message" maxlength="2000" placeholder="Your feedback" required></div>
+            <div class="col-md-2"><label class="visually-hidden" for="feedback-rating">Rating</label>
+                <select class="form-select" id="feedback-rating" name="rating" required>
+                    <option value="">Rating</option>{% for rating in range(1, 6) %}<option value="{{ rating }}">{{ rating }} / 5</option>{% endfor %}
+                </select></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Send</button></div>
+        </form>
+    </article>
+    {% endif %}
+</section>
+{% endblock %}
+

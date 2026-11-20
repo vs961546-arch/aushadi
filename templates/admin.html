@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Admin - Aushadhi{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <h1 class="fw-bold">Admin dashboard</h1>
+    <p class="text-secondary">Manage sourced medicine records. Clinical claims must be checked against the cited source.</p>
+    <div class="row g-3 my-3">
+        {% for label, key in [("Medicine records", "total_medicines"), ("Users", "total_users"), ("Searches", "total_searches")] %}
+        <div class="col-md-4"><div class="stat-card"><span>{{ label }}</span><strong>{{ summary.get(key, 0) }}</strong></div></div>
+        {% endfor %}
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <article class="feature-card">
+                <h2 class="h5">Add medicine record</h2>
+                <form method="post" action="{{ url_for('admin.add_medicine') }}" class="medicine-admin-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {% for field, label in [
+                        ("brand_name", "Brand / record name *"), ("generic_name", "Generic name"),
+                        ("composition", "Composition"), ("strength", "Strength"), ("dosage_form", "Dosage form"),
+                        ("manufacturer", "Manufacturer"), ("price", "Listed price"), ("uses", "Listed uses"), ("warnings", "Warnings"),
+                        ("precautions", "Precautions"), ("source_reference", "Source reference URL or citation")
+                    ] %}
+                    <label class="form-label mt-2" for="add-{{ field }}">{{ label }}</label>
+                    {% if field in ["composition", "uses", "warnings", "precautions"] %}
+                    <textarea class="form-control" id="add-{{ field }}" name="{{ field }}" rows="2" maxlength="4000"></textarea>
+                    {% else %}
+                    <input class="form-control" id="add-{{ field }}" name="{{ field }}" maxlength="1000" {% if field == "brand_name" %}required{% endif %}>
+                    {% endif %}
+                    {% endfor %}
+                    <button class="btn btn-primary mt-3" type="submit">Add record</button>
+                </form>
+            </article>
+        </div>
+        <div class="col-lg-7">
+            <article class="feature-card">
+                <h2 class="h5">Medicine records</h2>
+                {% if medicines %}
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th>Record</th><th>Generic</th><th>Strength</th><th>Actions</th></tr></thead>
+                        <tbody>
+                        {% for medicine in medicines %}
+                        <tr data-medicine='{{ medicine|tojson }}'>
+                            <td>{{ medicine.brand_name }}</td><td>{{ medicine.generic_name or "—" }}</td>
+                            <td>{{ medicine.strength or "—" }}</td>
+                            <td class="text-nowrap">
+                                <button class="btn btn-sm btn-outline-primary edit-medicine" type="button">Edit</button>
+                                <form class="d-inline" method="post" action="{{ url_for('admin.remove_medicine') }}" onsubmit="return confirm('Delete this database record?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="medicine_id" value="{{ medicine.medicine_id }}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}<p class="text-secondary">No sourced records yet.</p>{% endif %}
+            </article>
+            <article class="feature-card mt-4" id="edit-record">
+                <h2 class="h5">Edit selected record</h2>
+                <form method="post" action="{{ url_for('admin.edit_medicine') }}" class="medicine-admin-form" id="edit-medicine-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="medicine_id" id="edit-medicine-id">
+                    {% for field, label in [
+                        ("brand_name", "Brand / record name *"), ("generic_name", "Generic name"),
+                        ("composition", "Composition"), ("strength", "Strength"), ("dosage_form", "Dosage form"),
+                        ("manufacturer", "Manufacturer"), ("price", "Listed price"), ("uses", "Listed uses"), ("warnings", "Warnings"),
+                        ("precautions", "Precautions"), ("source_reference", "Source reference")
+                    ] %}
+                    <label class="form-label mt-2" for="edit-{{ field }}">{{ label }}</label>
+                    {% if field in ["composition", "uses", "warnings", "precautions"] %}
+                    <textarea class="form-control" id="edit-{{ field }}" name="{{ field }}" rows="2" maxlength="4000"></textarea>
+                    {% else %}
+                    <input class="form-control" id="edit-{{ field }}" name="{{ field }}" maxlength="1000" {% if field == "brand_name" %}required{% endif %}>
+                    {% endif %}
+                    {% endfor %}
+                    <button class="btn btn-primary mt-3" type="submit">Save changes</button>
+                </form>
+            </article>
+        </div>
+    </div>
+    <article class="feature-card mt-4">
+        <h2 class="h5">User feedback</h2>
+        {% if feedback %}
+        <div class="table-responsive"><table class="table"><thead><tr><th>Rating</th><th>Message</th><th>User</th><th>Date</th></tr></thead>
+        <tbody>{% for item in feedback %}<tr><td>{{ item.rating }}/5</td><td>{{ item.message }}</td><td>{{ item.name }}</td><td>{{ item.created_at }}</td></tr>{% endfor %}</tbody></table></div>
+        {% else %}<p class="text-secondary">No feedback submitted.</p>{% endif %}
+    </article>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}
+

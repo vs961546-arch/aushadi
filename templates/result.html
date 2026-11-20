@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Identification Results - Aushadhi{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <h1 class="fw-bold">Scan results</h1>
+    <p class="text-secondary">The extracted text is shown below so you can check OCR accuracy.</p>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="feature-card">
+                <h2 class="h5">Extracted text</h2>
+                {% if ocr.text %}
+                <pre class="ocr-text">{{ ocr.text }}</pre>
+                {% for line in ocr.lines %}
+                <div class="small text-secondary">{{ line.text }} <span>(OCR confidence {{ (line.confidence * 100)|round(1) }}%)</span></div>
+                {% endfor %}
+                {% else %}
+                <p>No readable text was detected. Try a sharper, well-lit image.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <h2 class="h4">Possible database matches</h2>
+            {% if database_unavailable %}
+            <div class="alert alert-warning">The database is unavailable; OCR text is shown, but matching could not run.</div>
+            {% elif matches %}
+            <p class="small text-secondary">Scores rank text-to-record similarity only. They are not medical or identity confidence. Verify package name and strength.</p>
+            <div class="d-grid gap-3">
+                {% for item in matches %}
+                {% set medicine = item.medicine %}
+                <article class="feature-card">
+                    <h3 class="h5">{{ medicine.brand_name }}</h3>
+                    <p class="mb-1"><strong>Generic:</strong> {{ medicine.generic_name or "Not listed" }}</p>
+                    <p class="mb-1"><strong>Strength:</strong> {{ medicine.strength or "Not listed" }}
+                        {% if medicine.dosage_form %} · {{ medicine.dosage_form }}{% endif %}</p>
+                    <p class="small text-secondary">Similarity score: {{ item.match_score }}%</p>
+                    <a href="{{ url_for('medicine.medicine_details', medicine_id=medicine.medicine_id) }}">Review record</a>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info">No reliable matching database record was found. Do not rely on OCR alone to identify a medicine.</div>
+            {% endif %}
+        </div>
+    </div>
+    <a class="btn btn-outline-primary mt-4" href="{{ url_for('medicine.scanner') }}">Scan another image</a>
+</section>
+{% endblock %}
+

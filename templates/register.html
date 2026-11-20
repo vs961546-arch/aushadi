@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Register - Aushadhi{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="auth-card mx-auto">
+        <h1 class="fw-bold">Create account</h1>
+        <p class="text-secondary">Your search and chat history stays attached to your Aushadhi account.</p>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3"><label class="form-label" for="name">Name</label>
+                <input class="form-control" id="name" name="name" autocomplete="name" maxlength="100" required></div>
+            <div class="mb-3"><label class="form-label" for="email">Email</label>
+                <input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+            <div class="mb-3"><label class="form-label" for="password">Password (at least 10 characters)</label>
+                <input class="form-control" id="password" name="password" type="password" minlength="10" autocomplete="new-password" required></div>
+            <button class="btn btn-primary w-100" type="submit">Create account</button>
+        </form>
+        <p class="mt-3 mb-0">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+    </div>
+</section>
+{% endblock %}
+

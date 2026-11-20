@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Medicine Assistant - Aushadhi{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="chat-shell mx-auto">
+        <div class="chat-heading">
+            <div><p class="eyebrow mb-1">Database-backed information</p><h1 class="h3 fw-bold mb-0">Aushadhi Assistant</h1></div>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="clear-chat">Clear chat</button>
+        </div>
+        {% if medicine %}
+        <div class="alert alert-info py-2 mt-3" id="medicine-context"
+             data-medicine-id="{{ medicine.medicine_id }}">
+            Context: <strong>{{ medicine.brand_name }}</strong>
+            {% if medicine.strength %} · {{ medicine.strength }}{% endif %}
+            <a class="float-end" href="{{ url_for('chatbot.chat') }}">Remove context</a>
+        </div>
+        {% endif %}
+        <div class="chat-messages" id="chat-messages" role="log" aria-live="polite">
+            <div class="chat-bubble bot-bubble">Hello! Ask about a database-listed medicine detail. I can’t diagnose or recommend treatment or dosage.</div>
+        </div>
+        <div class="suggestion-row" aria-label="Suggested questions">
+            <button type="button" class="suggestion-chip">What is its generic name?</button>
+            <button type="button" class="suggestion-chip">What warnings are listed?</button>
+            <button type="button" class="suggestion-chip">What does its strength mean?</button>
+        </div>
+        <form id="chat-form" class="chat-input-row">
+            <label class="visually-hidden" for="chat-message">Your question</label>
+            <input id="chat-message" class="form-control" maxlength="1000" placeholder="Ask about a medicine record..." required>
+            <button class="btn btn-primary" type="submit" id="chat-send">Send</button>
+        </form>
+        <p class="small text-secondary mt-3 mb-0">Aushadhi uses database text only and is informational. Ask a doctor or pharmacist about your care.</p>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}
+

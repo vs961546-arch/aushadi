@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Search Medicine - Aushadhi{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <h1 class="fw-bold">Search medicines</h1>
+    <p class="text-secondary">Search database records by brand, generic name, composition, or strength.</p>
+    <form class="row g-2 my-4" action="{{ url_for('medicine.search') }}" method="get" role="search">
+        <div class="col-md-9"><label class="visually-hidden" for="search-query">Medicine name</label>
+            <input class="form-control form-control-lg" id="search-query" name="q" value="{{ query or '' }}"
+                   placeholder="e.g. brand or generic name" required></div>
+        <div class="col-md-3"><button class="btn btn-primary btn-lg w-100" type="submit">Search</button></div>
+    </form>
+    {% if unavailable %}
+    <div class="alert alert-warning">The medicine database is unavailable. Configure and start MySQL, then retry.</div>
+    {% elif query %}
+        {% if matches %}
+        <p class="text-secondary">{{ matches|length }} possible matching record(s). Please verify the medicine and strength.</p>
+        <div class="row g-3">
+            {% for item in matches %}
+            {% set medicine = item.medicine %}
+            <div class="col-md-6">
+                <article class="feature-card">
+                    <h2 class="h5">{{ medicine.brand_name }}</h2>
+                    <p class="mb-1"><strong>Generic:</strong> {{ medicine.generic_name or "Not listed" }}</p>
+                    <p class="mb-1"><strong>Strength:</strong> {{ medicine.strength or "Not listed" }}</p>
+                    <p class="small text-secondary">Database matching score: {{ item.match_score }}% (not OCR confidence or identity certainty).</p>
+                    <a href="{{ url_for('medicine.medicine_details', medicine_id=medicine.medicine_id) }}">View listed record</a>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">No reliable match was found in the available database records.</div>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}
+

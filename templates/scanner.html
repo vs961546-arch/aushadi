@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Medicine Scanner - Aushadhi{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="mx-auto scanner-panel">
+        <h1 class="fw-bold">Medicine scanner</h1>
+        <p class="text-secondary">Upload a clear photo of the medicine name and strength.</p>
+        <form action="{{ url_for('medicine.identify') }}" method="post" enctype="multipart/form-data" id="scanner-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="upload-zone d-block text-center p-5 mt-4" for="image-input" id="drop-zone">
+                <span class="upload-icon" aria-hidden="true">＋</span>
+                <strong class="d-block">Drop a package photo here</strong>
+                <span class="text-secondary">or browse PNG, JPG, JPEG, or WEBP (max 5 MB)</span>
+                <input class="form-control mt-3" id="image-input" name="image" type="file"
+                       accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" required>
+            </label>
+            <img id="image-preview" class="image-preview d-none mt-3" alt="Selected medicine package preview">
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary btn-lg" type="submit" id="identify-button">Identify text</button>
+                <button class="btn btn-outline-secondary btn-lg" type="reset">Clear</button>
+            </div>
+            <div class="progress d-none mt-3" id="upload-progress" role="progressbar"
+                 aria-label="Uploading and processing image" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%">Uploading and processing</div>
+            </div>
+            <p class="small text-secondary mt-3 mb-0">OCR suggests possible database matches; it does not confirm medicine identity.</p>
+            <div id="upload-status" class="mt-3" aria-live="polite"></div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+{% endblock %}
+

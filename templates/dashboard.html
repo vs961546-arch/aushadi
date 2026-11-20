@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Aushadhi{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <h1 class="fw-bold">Welcome{% if user %}, {{ user.name }}{% endif %}</h1>
+    <p class="text-secondary">Your recent medicine searches and assistant conversations.</p>
+    <div class="row g-4 mt-2">
+        <div class="col-lg-6">
+            <article class="feature-card">
+                <h2 class="h5">Recent searches</h2>
+                {% if searches %}
+                <ul class="list-group list-group-flush">
+                    {% for search in searches %}
+                    <li class="list-group-item px-0">
+                        {% if search.medicine_id %}<a href="{{ url_for('medicine.medicine_details', medicine_id=search.medicine_id) }}">{{ search.brand_name or "Medicine record" }}</a>
+                        {% else %}OCR scan{% endif %}
+                        <div class="small text-secondary">{{ search.extracted_text[:200] }} · {{ search.searched_at }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}<p class="text-secondary">No searches saved yet. Your signed-in scans will appear here.</p>{% endif %}
+            </article>
+        </div>
+        <div class="col-lg-6">
+            <article class="feature-card">
+                <h2 class="h5">Recent assistant messages</h2>
+                {% if chats %}
+                <ul class="list-group list-group-flush">
+                    {% for chat in chats %}
+                    <li class="list-group-item px-0">
+                        <strong>{{ chat.brand_name or "General" }}:</strong> {{ chat.user_message }}
+                        <div class="small text-secondary">{{ chat.created_at }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}<p class="text-secondary">No assistant conversations saved yet.</p>{% endif %}
+            </article>
+        </div>
+    </div>
+    <p class="small text-secondary mt-4">Search and chat history is retained in your local Aushadhi database.</p>
+</section>
+{% endblock %}
+

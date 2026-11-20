@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Medicine Details - Aushadhi{% endblock %}
+{% block content %}
+<section class="container py-5">
+    {% if medicine %}
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div><p class="eyebrow mb-2">Database record</p><h1 class="fw-bold">{{ medicine.brand_name }}</h1></div>
+        <a class="btn btn-primary" href="{{ url_for('chatbot.chat', medicine_id=medicine.medicine_id) }}">Ask about this record</a>
+    </div>
+    <div class="row g-3 mt-2">
+        {% for label, key in [
+            ("Generic name", "generic_name"), ("Composition", "composition"),
+            ("Strength", "strength"), ("Dosage form", "dosage_form"),
+            ("Manufacturer", "manufacturer"), ("Listed price", "price"), ("Listed uses", "uses"),
+            ("Warnings", "warnings"), ("Precautions", "precautions")
+        ] %}
+        <div class="col-md-6"><article class="feature-card h-100">
+            <h2 class="h6 text-uppercase">{{ label }}</h2>
+            <p class="mb-0">{{ medicine[key] or "Not available in this database record." }}</p>
+        </article></div>
+        {% endfor %}
+    </div>
+    <p class="small text-secondary mt-4"><strong>Source:</strong>
+        {% if medicine.source_reference %}{{ medicine.source_reference }}
+        {% else %}No source reference is listed. Treat this record as unverified.{% endif %}
+    </p>
+    <div class="alert alert-warning">For information only. This record may be incomplete. Confirm details with a pharmacist or doctor. Never use this page to make treatment decisions.</div>
+    {% else %}
+    <h1 class="fw-bold">Medicine record unavailable</h1>
+    <p>This record does not exist or cannot be loaded right now.</p>
+    <a href="{{ url_for('medicine.search') }}">Return to search</a>
+    {% endif %}
+</section>
+{% endblock %}
+
