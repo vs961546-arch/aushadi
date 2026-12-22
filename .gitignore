@@ -1,3 +1,5 @@
+backups/aushadhi_mysql.sql
+backups/
 .env
 .venv/
 venv/
@@ -11,3 +13,4 @@ uploads/*
 instance/
 *.log
 
+.venv312/

@@ -1,4 +1,15 @@
+import os
+import sys
 from pathlib import Path
+
+# Keep the one-command entry point working on machines where the default Python
+# version does not have compatible scientific-package wheels installed.
+if sys.version_info >= (3, 14) and not os.environ.get("AUSHADI_RUNTIME"):
+    project_root = Path(__file__).resolve().parent
+    compatible_python = project_root / ".venv312" / "Scripts" / "python.exe"
+    if compatible_python.exists():
+        os.environ["AUSHADI_RUNTIME"] = "1"
+        os.execv(str(compatible_python), [str(compatible_python), str(Path(__file__).resolve()), *sys.argv[1:]])
 
 from flask import Flask, render_template
 from flask_wtf.csrf import CSRFProtect

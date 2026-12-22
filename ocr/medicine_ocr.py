@@ -1,13 +1,13 @@
 import re
 from functools import lru_cache
 
-import easyocr
-
 from ocr.preprocessing import preprocess_image
 
 
 @lru_cache(maxsize=1)
 def initialize_reader():
+    import easyocr
+
     return easyocr.Reader(["en"], gpu=False, verbose=False)
 
 
