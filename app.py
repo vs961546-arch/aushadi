@@ -68,6 +68,14 @@ def create_app(config_object=None):
 
 
 if __name__ == "__main__":
-    application = create_app()
-    application.run(host="127.0.0.1", port=5000, debug=True)
+    import os
 
+    application = create_app()
+
+    port = int(os.environ.get("PORT", 10000))
+
+    application.run(
+        host="0.0.0.0",
+        port=port,
+        debug=False
+    )
