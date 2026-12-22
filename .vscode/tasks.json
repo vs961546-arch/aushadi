@@ -1,0 +1,26 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Check Flask app startup",
+			"type": "shell",
+			"command": ".\\.venv\\Scripts\\python.exe -c \"from app import create_app; app=create_app({'TESTING': True}); print(app.url_map)\"",
+			"isBackground": false,
+			"group": "test"
+		},
+		{
+			"label": "Check Flask health route",
+			"type": "shell",
+			"command": ".\\.venv\\Scripts\\python.exe -c \"from app import create_app; client=create_app({'TESTING': True}).test_client(); response=client.get('/health'); print(response.status_code, response.get_json())\"",
+			"isBackground": false,
+			"group": "test"
+		},
+		{
+			"label": "Run Aushadhi Flask app",
+			"type": "shell",
+			"command": ".\\.venv\\Scripts\\python.exe app.py",
+			"isBackground": true,
+			"group": "build"
+		}
+	]
+}
